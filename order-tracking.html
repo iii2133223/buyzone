@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Ordini - Dashboard Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gridjs@5.0.2/dist/gridjs.umd.js" integrity="sha384-/XXDzxe4FsGiAe50i/u9pY/Vy/uX654MHB1xoc1BJNnH1WXHhqHga9g3q5tF4gj7" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js" integrity="sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/gridjs@5.0.2/dist/theme/mermaid.min.css" integrity="sha384-jZvDSsmGB9oGGT/4l9bHXGoAv1OxvG/cFmSo0dZaSqmBgvQTKDBFAMftlXTmMbNW" crossorigin="anonymous">
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: #f8f9fa;
+        margin: 0;
+        padding: 20px;
+        color: #212529;
+      }
+      h1 {
+        color: #333;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+      }
+      .state-filter {
+        margin-bottom: 20px;
+      }
+      .state-btn {
+        padding: 8px 16px;
+        margin-right: 8px;
+        margin-bottom: 8px;
+        background: #fff;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.2s;
+      }
+      .state-btn.active {
+        background: #007bff;
+        color: white;
+        border-color: #007bff;
+      }
+      .state-btn:hover:not(.active) {
+        border-color: #b0c4de;
+      }
+      .orders-container {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .order-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 16px;
+        margin-bottom: 12px;
+        transition: box-shadow 0.2s;
+      }
+      .order-card:hover {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      }
+      .order-status {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-right: 8px;
+      }
+      .status-da-pagare { background: #ffc107; color: #212529; }
+      .status-pagato { background: #28a745; color: white; }
+      .status-in-preparazione { background: #17a2b8; color: white; }
+      .status-spedito { background: #6c757d; color: white; }
+      .status-in-ritardo { background: #dc3545; color: white; }
+      .status-consegnato { background: #6f42c1; color: white; }
+      .admin-panel {
+        margin-top: 20px;
+        padding: 15px;
+        background: #e9ecef;
+        border-radius: 6px;
+      }
+      .admin-input {
+        width: 100%;
+        padding: 8px;
+        margin: 8px 0;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        box-sizing: border-box;
+      }
+      .admin-btn {
+        padding: 8px 16px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .admin-btn:hover {
+        background: #0056b3;
+      }
+      .no-orders {
+        color: #6c757d;
+        font-style: italic;
+        padding: 20px;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Dashboard Admin - Tracking Ordini</h1>
+
+    <div class="state-filter" id="stateFilter">
+      <button class="state-btn active" data-state="tutti">Tutti</button>
+      <button class="state-btn" data-state="da-pagare">Da Pagare</button>
+      <button class="state-btn" data-state="pagato">Pagato</button>
+      <button class="state-btn" data-state="in-preparazione">In Preparazione</button>
+      <button class="state-btn" data-state="spedito">Spedito</button>
+      <button class="state-btn" data-state="in-ritardo">In Ritardo</button>
+      <button class="state-btn" data-state="consegnato">Consegnato</button>
+    </div>
+
+    <div class="orders-container" id="ordersContainer">
+      <div id="ordersContent">Caricamento ordini...</div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+      <h3>Modifica Stato Ordine</h3>
+      <input type="text" class="admin-input" id="orderIdInput" placeholder="ID Ordine">
+      <select class="admin-input" id="stateSelect">
+        <option value="da-pagare">Da Pagare</option>
+        <option value="pagato">Pagato</option>
+        <option value="in-preparazione">In Preparazione</option>
+        <option value="spedito">Spedito</option>
+        <option value="in-ritardo">In Ritardo</option>
+        <option value="consegnato">Consegnato</option>
+      </select>
+      <input type="text" class="admin-input" id="trackingInput" placeholder="Numero tracking (opzionale)">
+      <button class="admin-btn" onclick="updateOrderStatus()">Aggiorna Stato</button>
+    </div>
+
+    <script>
+      // Dati ordini di esempio (in un'applicazione reale verrebbero dal backend)
+      const ordini = [
+        { id: 'ORD-001', cliente: 'Mario Rossi', importo: 45.50, stato: 'da-pagare', data: '2026-11-20', tracking: '' },
+        { id: 'ORD-002', cliente: 'Luisa Verdi', importo: 120.00, stato: 'in-preparazione', data: '2026-11-22', tracking: '' },
+        { id: 'ORD-003', cliente: 'Giovanni Bianchi', importo: 89.90, stato: 'spedito', data: '2026-11-24', tracking: 'TRK123456789IT' },
+        { id: 'ORD-004', cliente: 'Anna Neri', importo: 32.75, stato: 'consegnato', data: '2026-11-25', tracking: 'TRK987654321IT' },
+        { id: 'ORD-005', cliente: 'Paolo Rossi', importo: 200.00, stato: 'in-ritardo', data: '2026-11-18', tracking: '' },
+        { id: 'ORD-006', cliente: 'Serena Gallo', importo: 67.30, stato: 'pagato', data: '2026-11-23', tracking: 'TRK555555555IT' },
+      ];
+
+      function getStatusClass(stato) {
+        const mapping = {
+          'da-pagare': 'status-da-pagare',
+          'pagato': 'status-pagato',
+          'in-preparazione': 'status-in-preparazione',
+          'spedito': 'status-spedito',
+          'in-ritardo': 'status-in-ritardo',
+          'consegnato': 'status-consegnato'
+        };
+        return mapping[sato] || '';
+      }
+
+      function renderOrdini(statoFiltro = 'tutti') {
+        const container = document.getElementById('ordersContent');
+
+        let filtriati = statoFiltro === 'tutti'
+          ? ordini
+          : ordini.filter(o => o.stato === statoFiltro);
+
+        if (filtriati.length === 0) {
+          container.innerHTML = '<div class="no-orders">Nessun ordine trovato per questo stato.</div>';
+          return;
+        }
+
+        let html = '';
+        filtriati.forEach(order => {
+          html += `
+          <div class="order-card">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <div>
+                <strong>#${order.id}</strong> - ${order.cliente}
+                <br><small>€${order.importo.toFixed(2)}</small>
+                <br><small>${order.data}</small>
+              </div>
+              <span class="order-status ${getStatusClass(order.stato)}">${getTestoStato(order.stato)}</span>
+            </div>
+            ${order.tracking_number ? `<div style="margin-top: 8px; font-size: 12px; color: #6c757d;">Tracking: ${order.tracking_number}</div>` : ''}
+          </div>
+        `;
+        });
+
+        container.innerHTML = html;
+      }
+
+      function getTestoStato(stato) {
+        const mapping = {
+          'da-pagare': 'Da Pagare',
+          'pagato': 'Pagato',
+          'in-preparazione': 'In Preparazione',
+          'spedito': 'Spedito',
+          'in-ritardo': 'In Ritardo',
+          'consegnato': 'Consegnato'
+        };
+        return mapping[sato] || stato;
+      }
+
+      // Eventi per i filtri stato
+      document.querySelectorAll('.state-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderOrdini(btn.dataset.state);
+        });
+      });
+
+      // Iniziale
+      renderOrdini('tutti');
+
+      // Aggiorna stato ordine (admin)
+      function updateOrderStatus() {
+        const orderId = document.getElementById('orderIdInput').value.trim();
+        const newState = document.getElementById('stateSelect').value;
+        const trackingInput = document.getElementById('trackingInput').value.trim();
+
+        if (!orderId) {
+          alert('Inserisci un ID ordine');
+          return;
+        }
+
+        const ordine = ordini.find(o => o.id === orderId);
+        if (!ordine) {
+          alert('Ordine non trovato');
+          return;
+        }
+
+        // Aggiorna lo stato
+        ordine.stato = newState;
+
+        // Se c'è un tracking number, aggiorna il tracking
+        if (trackingInput) {
+          ordine.tracking_number = trackingInput;
+        }
+
+        // Se si sta marcando come "Pagato", generare un tracking casuale
+        if (newState === 'pagato' && (!ordine.tracking_number || trackingInput)) {
+          if (!ordine.tracking_number) {
+            ordine.tracking_number = trackingInput || 'TRK' + Math.random().toString(36).substr(2, 9).toUpperCase();
+          }
+        }
+
+        renderOrdini('tutti');
+        document.getElementById('orderIdInput').value = '';
+        document.getElementById('trackingInput').value = '';
+        alert('Stato ordine aggiornato con successo!');
+      }
+    </script>
+  </body>
+</html>

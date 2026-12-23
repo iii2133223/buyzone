@@ -1,0 +1,11 @@
+{
+  "name": "buyzone",
+  "version": "1.0.0",
+  "private": true,
+  "description": "E-commerce BuyZone: vetrina, API e area admin. Zero dipendenze npm.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "create-admin": "node --disable-warning=ExperimentalWarning server/scripts/create-admin.js"
+  }
+}

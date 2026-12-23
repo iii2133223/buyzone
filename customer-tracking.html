@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifica Tracking - BuyZone</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi" crossorigin="anonymous"></script>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: #f8f9fa;
+        margin: 0;
+        padding: 20px;
+        color: #212529;
+      }
+      .container {
+        max-width: 600px;
+        margin: 0 auto;
+        padding: 40px 20px;
+      }
+      h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #e0e0e0;
+        padding-bottom: 20px;
+      }
+      .card {
+        background: white;
+        border-radius: 8px;
+        padding: 30px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .form-group {
+        margin-bottom: 20px;
+      }
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+      }
+      .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        font-size: 16px;
+        box-sizing: border-box;
+      }
+      .form-group input:focus {
+        outline: none;
+        border-color: #007bff;
+        box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+      }
+      .btn {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: 600;
+        text-align: center;
+        width: 100%;
+      }
+      .btn:hover {
+        background: #0056b3;
+      }
+      .btn:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 20px;
+        border-radius: 4px;
+        display: none;
+      }
+      .result.ok {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        color: #155724;
+        display: block;
+      }
+      .result.error {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        color: #721c24;
+        display: block;
+      }
+      .order-info {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid #e0e0e0;
+      }
+      .order-info p {
+        margin: 8px 0;
+        font-size: 15px;
+      }
+      .order-info strong {
+        color: #555;
+      }
+      .no-orders {
+        text-align: center;
+        color: #6c757d;
+        padding: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Verifica Tracking Ordine</h1>
+
+      <div class="card">
+        <div class="form-group">
+          <label for="orderId">ID Ordine</label>
+          <input type="text" id="orderId" placeholder="Es. ORD-001">
+        </div>
+
+        <div class="form-group">
+          <label for="trackingNumber">Numero Tracking</label>
+          <input type="text" id="trackingNumber" placeholder="Es. TRK123456789IT">
+        </div>
+
+        <button class="btn" onclick="checkTracking()">Verifica Stato</button>
+      </div>
+
+      <div id="result" class="result"></div>
+
+      <div id="orderInfo" class="order-info" style="display: none;">
+        <p><strong>ID Ordine:</strong> <span id="orderIdDisplay"></span></p>
+        <p><strong>Stato:</strong> <span id="stateDisplay"></span></p>
+        <p><strong>Data:</strong> <span id="dateDisplay"></span></p>
+        <p><strong>Importo:</strong> <span id="amountDisplay"></span></p>
+        <p><strong>Tracking:</strong> <span id="trackingDisplay"></span></p>
+      </div>
+
+      <div id="noOrder" class="no-orders" style="display: none;">
+        <h3>Ordine non trovato</h3>
+        <p>Verifica l'ID ordine o il numero di tracking e riprova.</p>
+      </div>
+    </div>
+
+    <script>
+      function checkTracking() {
+        const orderId = document.getElementById('orderId').value.trim();
+        const trackingNumber = document.getElementById('trackingNumber').value.trim();
+        const result = document.getElementById('result');
+        const orderInfo = document.getElementById('orderInfo');
+        const noOrder = document.getElementById('noOrder');
+
+        // Reset UI
+        result.className = 'result';
+        result.style.display = 'none';
+        orderInfo.style.display = 'none';
+        noOrder.style.display = 'none';
+
+        if (!orderId && !trackingNumber) {
+          result.classList.add('error');
+          result.innerHTML = 'Inserisci almeno un ID ordine o un numero di tracking';
+          result.style.display = 'block';
+          return;
+        }
+
+        // Simulazione dati ordini (in un'applicazione reale sarebbe una chiamata API)
+        const ordini = [
+          { id: 'ORD-001', cliente: 'Mario Rossi', importo: 45.50, stato: 'da-pagare', data: '2026-11-20', tracking: '' },
+          { id: 'ORD-002', cliente: 'Luisa Verdi', importo: 120.00, stato: 'in-preparazione', data: '2026-11-22', tracking: '' },
+          { id: 'ORD-003', cliente: 'Giovanni Bianchi', importo: 89.90, stato: 'spedito', data: '2026-11-24', tracking: 'TRK123456789IT' },
+          { id: 'ORD-004', cliente: 'Anna Neri', importo: 32.75, stato: 'consegnato', data: '2026-11-25', tracking: 'TRK987654321IT' },
+          { id: 'ORD-005', cliente: 'Paolo Rossi', importo: 200.00, stato: 'in-ritardo', data: '2026-11-18', tracking: '' },
+          { id: 'ORD-006', cliente: 'Serena Gallo', importo: 67.30, stato: 'pagato', data: '2026-11-23', tracking: 'TRK555555555IT' },
+        ];
+
+        let ordineTrovato = null;
+
+        // Cerca per ID ordine
+        if (orderId) {
+          ordineTrovato = ordini.find(o => o.id === orderId);
+        }
+
+        // Se non trovato per ID, cerca per tracking number
+        if (!ordineTrovato && trackingNumber) {
+          ordineTrovato = ordini.find(o => o.tracking_number === trackingNumber);
+        }
+
+        if (ordineTrovato) {
+          // Mostra risultati
+          document.getElementById('orderIdDisplay').textContent = ordineTrovato.id;
+          document.getElementById('stateDisplay').textContent = getStatoText(ordineTrovato.stato);
+          document.getElementById('dateDisplay').textContent = ordineTrovato.data;
+          document.getElementById('amountDisplay').textContent = '€' + ordineTrovato.importo.toFixed(2);
+          document.getElementById('trackingDisplay').textContent = ordineTrovato.tracking_number || '—';
+
+          orderInfo.style.display = 'block';
+          result.className = 'result ok';
+          result.innerHTML = 'Ordine trovato con successo';
+          result.style.display = 'block';
+        } else {
+          // Ordine non trovato
+          noOrder.style.display = 'block';
+          result.className = 'result error';
+          result.innerHTML = 'Ordine non trovato';
+          result.style.display = 'block';
+        }
+      }
+
+      function getStatoText(stato) {
+        const mapping = {
+          'da-pagare': 'Da Pagare',
+          'pagato': 'Pagato',
+          'in-preparazione': 'In Preparazione',
+          'spedito': 'Spedito',
+          'in-ritardo': 'In Ritardo',
+          'consegnato': 'Consegnato'
+        };
+        return mapping[stato] || stato;
+      }
+    </script>
+  </body>
+</html>
